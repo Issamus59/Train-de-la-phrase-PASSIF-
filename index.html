@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Évaluation — Le Train de la Phrase NCLC 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4ff;min-height:100vh;padding:28px 16px 60px;display:flex;flex-direction:column;align-items:center;}
+
+.header{width:100%;max-width:820px;text-align:center;margin-bottom:24px;}
+.header h1{font-size:26px;font-weight:700;color:#3C3489;margin-bottom:4px;}
+.header .sub{font-size:13px;color:#6b7280;}
+.header .badge{display:inline-block;background:#EEEDFE;color:#3C3489;border:1px solid #AFA9EC;border-radius:20px;font-size:12px;font-weight:600;padding:3px 14px;margin-top:8px;}
+
+.legend{width:100%;max-width:820px;background:#fff;border:1.5px solid #e5e7eb;border-radius:14px;padding:14px 20px;margin-bottom:20px;}
+.legend-title{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px;}
+.leg-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;}
+.leg-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+
+.student-card{background:#fff;border:1.5px solid #d1d5db;border-radius:16px;padding:16px 22px;width:100%;max-width:820px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.student-card label{font-size:12px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;}
+.student-card input{width:100%;border:1.5px solid #e5e7eb;border-radius:8px;padding:7px 10px;font-size:14px;font-family:inherit;outline:none;color:#1f2937;}
+.student-card input:focus{border-color:#534AB7;box-shadow:0 0 0 3px rgba(83,74,183,.15);}
+
+.progress-bar-wrap{width:100%;max-width:820px;margin-bottom:16px;}
+.progress-label{font-size:12px;color:#6b7280;margin-bottom:4px;display:flex;justify-content:space-between;}
+.progress-track{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:#534AB7;border-radius:4px;transition:width .4s;}
+
+.ex-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:20px 22px;width:100%;max-width:820px;margin-bottom:16px;transition:border-color .2s;}
+.ex-card.done{border-color:#1D9E75;}
+.ex-card.error{border-color:#E24B4A;}
+
+.ex-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+.ex-num{width:28px;height:28px;border-radius:50%;background:#3C3489;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cfg-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;background:#f3f4f6;color:#374151;}
+
+.consigne{font-size:14px;font-weight:600;color:#1f2937;margin:6px 0 2px;}
+.consigne-en{font-size:12px;color:#9ca3af;font-style:italic;margin-bottom:12px;}
+
+/* TRAIN VISUEL */
+.train-scene{background:#e8edf7;border-radius:12px;padding:12px 10px 10px;overflow-x:auto;margin-bottom:10px;}
+.train-row{display:flex;align-items:flex-end;min-width:max-content;}
+.wagon-wrap{display:flex;flex-direction:column;align-items:center;}
+.smoke-row{display:flex;align-items:flex-end;gap:3px;align-self:flex-end;margin-right:10px;margin-bottom:1px;height:20px;}
+.smoke-puff{border-radius:50%;background:#c0bfc0;opacity:.55;animation:puff 2s ease-in-out infinite;}
+@keyframes puff{0%,100%{opacity:.55;transform:translateY(0);}50%{opacity:.3;transform:translateY(-3px);}}
+.chimney{width:11px;height:14px;border-radius:3px 3px 0 0;align-self:flex-end;margin-right:7px;margin-bottom:-1px;}
+.loco-body{border-radius:9px 9px 5px 5px;display:flex;flex-direction:column;align-items:center;padding:8px 6px 6px;gap:3px;min-height:82px;}
+.wagon-body{border-radius:7px;display:flex;flex-direction:column;align-items:center;padding:8px 6px 6px;gap:3px;min-height:74px;}
+.w-label{font-size:10px;font-weight:700;letter-spacing:.04em;}
+.w-sub{font-size:8px;text-align:center;line-height:1.3;}
+.coupler{width:12px;height:6px;background:#9ca3af;border-radius:2px;margin-bottom:20px;flex-shrink:0;}
+.wheels{display:flex;gap:12px;margin-top:3px;}
+.wheel{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.wheel-hub{width:5px;height:5px;border-radius:50%;}
+.rails{height:4px;background:#9ca3af;border-radius:2px;min-width:100%;margin-top:2px;}
+
+/* SLOT DROP */
+.slot{min-width:90px;width:100%;min-height:28px;border:2px dashed #d1d5db;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#c4c7d0;cursor:pointer;transition:all .2s;padding:0 4px;font-style:italic;}
+.slot.filled{border-style:solid;font-style:normal;font-weight:600;font-size:11px;color:#1f2937;background:rgba(255,255,255,.8);}
+.slot.over{border-color:#534AB7;background:#EEEDFE;}
+.slot.correct{border-color:#1D9E75!important;background:#E1F5EE!important;color:#085041!important;}
+.slot.incorrect{border-color:#E24B4A!important;background:#FCEBEB!important;color:#A32D2D!important;}
+
+/* BANQUE DE MOTS */
+.bank-label{font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.word-bank{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;background:#f9fafb;border-radius:10px;border:1px solid #e5e7eb;margin-bottom:12px;min-height:42px;}
+.chip{background:#EEEDFE;border:1.5px solid #AFA9EC;color:#3C3489;border-radius:16px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer;user-select:none;transition:all .15s;}
+.chip.used{opacity:.3;pointer-events:none;}
+.chip.selected{outline:2.5px solid #534AB7;outline-offset:2px;}
+
+.ex-feedback{font-size:13px;margin-top:8px;font-weight:500;padding:7px 12px;border-radius:8px;display:none;}
+.ex-feedback.ok{color:#085041;background:#E1F5EE;display:block;}
+.ex-feedback.ko{color:#A32D2D;background:#FCEBEB;display:block;}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:820px;margin:10px 0 6px;}
+.btn{font-size:14px;padding:10px 22px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:600;transition:all .15s;border:1.5px solid;}
+.btn:active{transform:scale(.97);}
+.btn-check{background:#EEEDFE;border-color:#534AB7;color:#3C3489;}
+.btn-check:hover{background:#CECBF6;}
+.btn-reset{background:#fff;border-color:#d1d5db;color:#6b7280;}
+.btn-reset:hover{background:#f3f4f6;}
+.btn-bilan{background:#085041;border-color:#085041;color:#fff;}
+.btn-bilan:hover{background:#0F6E56;}
+.btn-bilan:disabled{background:#9ca3af;border-color:#9ca3af;cursor:not-allowed;}
+
+.score-panel{display:none;background:#fff;border:2px solid #534AB7;border-radius:20px;padding:28px 30px;width:100%;max-width:820px;margin-top:20px;text-align:center;}
+.score-panel.visible{display:block;}
+.score-big{font-size:52px;font-weight:700;color:#3C3489;line-height:1;}
+.score-label{font-size:15px;color:#6b7280;margin-top:6px;margin-bottom:18px;}
+.score-bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px;}
+.score-bar-item{background:#f3f4f6;border-radius:12px;padding:12px 8px;text-align:center;}
+.score-bar-val{font-size:22px;font-weight:700;}
+.val-ok{color:#0F6E56;}.val-ko{color:#A32D2D;}.val-skip{color:#BA7517;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Le Train de la Phrase</h1>
+  <div class="sub">Place chaque groupe de mots dans le bon wagon ! / Place each group of words in the correct car!</div>
+  <div class="badge">NCLC 1 &nbsp;|&nbsp; A1</div>
+</div>
+
+<div class="legend">
+  <div class="legend-title">Légende / Legend :</div>
+  <div class="legend-grid">
+    <div class="leg-item"><div class="leg-dot" style="background:#534AB7"></div><strong>SUJ</strong> — Qui ?</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div><strong>VER</strong> — Action</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#378ADD"></div><strong>CCT</strong> — Quand ?</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#BA7517"></div><strong>CCL</strong> — Où ?</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#D4537E"></div><strong>CCM</strong> — Comment ?</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#7B3FA0"></div><strong>CCC</strong> — Pourquoi ?</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#C0531A"></div><strong>CCB</strong> — Pour quoi faire ?</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#2A7A5A"></div><strong>CCQ</strong> — Combien ?</div>
+  </div>
+</div>
+
+<div class="student-card">
+  <div><label>Nom / Name</label><input id="stu-nom" type="text" placeholder="Votre nom..."/></div>
+  <div><label>Prénom / First name</label><input id="stu-prenom" type="text" placeholder="Votre prénom..."/></div>
+  <div><label>Date</label><input id="stu-date" type="date"/></div>
+  <div><label>Groupe / Group</label><input id="stu-groupe" type="text" placeholder="ex : Groupe A"/></div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label"><span id="prog-text">0 / 10 exercices complétés</span><span id="prog-pct">0 %</span></div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div id="exercises-container"></div>
+
+<div class="actions">
+  <button class="btn btn-reset" onclick="resetAll()">Recommencer / Reset</button>
+  <button class="btn btn-check" onclick="checkAll()">Corriger tout / Check all ✓</button>
+  <button class="btn btn-bilan" id="btn-bilan" onclick="voirBilan()" disabled>Voir le bilan / View report</button>
+</div>
+
+<div class="score-panel" id="score-panel">
+  <div class="score-big" id="score-pct">—</div>
+  <div class="score-label">Score final / Final score</div>
+  <div class="score-bars">
+    <div class="score-bar-item"><div class="score-bar-val val-ok" id="sc-ok">—</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Correct ✓</div></div>
+    <div class="score-bar-item"><div class="score-bar-val val-ko" id="sc-ko">—</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Incorrect ✗</div></div>
+    <div class="score-bar-item"><div class="score-bar-val val-skip" id="sc-skip">—</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Non répondu</div></div>
+  </div>
+  <div style="font-size:13px;color:#6b7280;" id="score-msg"></div>
+</div>
+
+<script>
+var COLORS={
+  SUJ:{bg:'#EEEDFE',border:'#534AB7',label:'#3C3489',sub:'#534AB7',inp:'#AFA9EC',wb:'#3C3489',wh:'#7F77DD'},
+  VER:{bg:'#E1F5EE',border:'#1D9E75',label:'#085041',sub:'#0F6E56',inp:'#5DCAA5',wb:'#085041',wh:'#1D9E75'},
+  CCT:{bg:'#E6F1FB',border:'#378ADD',label:'#042C53',sub:'#185FA5',inp:'#85B7EB',wb:'#0C447C',wh:'#378ADD'},
+  CCL:{bg:'#FAEEDA',border:'#BA7517',label:'#633806',sub:'#854F0B',inp:'#EF9F27',wb:'#633806',wh:'#EF9F27'},
+  CCM:{bg:'#FBEAF0',border:'#D4537E',label:'#4B1528',sub:'#993356',inp:'#ED93B1',wb:'#72243E',wh:'#D4537E'},
+  CCC:{bg:'#F3E8FC',border:'#7B3FA0',label:'#3A1060',sub:'#6030A0',inp:'#C090E0',wb:'#5A2080',wh:'#A060D0'},
+  CCB:{bg:'#FDEEE6',border:'#C0531A',label:'#6A2A08',sub:'#A04010',inp:'#E08050',wb:'#803010',wh:'#C06030'},
+  CCQ:{bg:'#E2F5ED',border:'#2A7A5A',label:'#0A3A28',sub:'#205A40',inp:'#60B890',wb:'#154530',wh:'#30906A'}
+};
+var LABELS={SUJ:'Sujet',VER:'Verbe',CCT:'CCT',CCL:'CCL',CCM:'CCM',CCC:'CCC',CCB:'CCB',CCQ:'CCQ'};
+var SUBS={SUJ:'Qui ?',VER:'Action',CCT:'Quand ?',CCL:'Où ?',CCM:'Comment ?',CCC:'Pourquoi ?',CCB:'Pour quoi ?',CCQ:'Combien ?'};
+
+var EXERCISES=[
+  {id:1,
+   cfg:['SUJ','VER','CCL'],
+   consigne:'Place chaque groupe dans le bon wagon.',
+   consigneEn:'Place each group in the correct car.',
+   words:['Ma famille','habite','à Montréal'],
+   answer:{SUJ:'Ma famille',VER:'habite',CCL:'à Montréal'},
+   hint:'SUJ = Ma famille / VER = habite / CCL = à Montréal'},
+
+  {id:2,
+   cfg:['CCT','SUJ','VER'],
+   consigne:'Attention ! Le CCT est au début du train.',
+   consigneEn:'Watch out! The time marker is at the beginning.',
+   words:['Aujourd\'hui','les enfants','jouent'],
+   answer:{CCT:'Aujourd\'hui',SUJ:'les enfants',VER:'jouent'},
+   hint:'CCT = Aujourd\'hui / SUJ = les enfants / VER = jouent'},
+
+  {id:3,
+   cfg:['SUJ','VER','CCT','CCL'],
+   consigne:'Place chaque groupe dans le bon wagon.',
+   consigneEn:'Place each group in the correct car.',
+   words:['Nous','allons','souvent','au supermarché'],
+   answer:{SUJ:'Nous',VER:'allons',CCT:'souvent',CCL:'au supermarché'},
+   hint:'CCT = souvent / CCL = au supermarché'},
+
+  {id:4,
+   cfg:['CCM','SUJ','VER','CCL'],
+   consigne:'Le CCM est au début. Comment marche le bébé ?',
+   consigneEn:'The manner marker is first. How does the baby walk?',
+   words:['Lentement','le bébé','marche','dans la maison'],
+   answer:{CCM:'Lentement',SUJ:'le bébé',VER:'marche',CCL:'dans la maison'},
+   hint:'CCM = Lentement / SUJ = le bébé / VER = marche / CCL = dans la maison'},
+
+  {id:5,
+   cfg:['SUJ','VER','CCQ','CCL'],
+   consigne:'Combien de jours ? Où travaille-t-elle ?',
+   consigneEn:'How many days? Where does she work?',
+   words:['Elle','travaille','trois jours par semaine','au bureau'],
+   answer:{SUJ:'Elle',VER:'travaille',CCQ:'trois jours par semaine',CCL:'au bureau'},
+   hint:'CCQ = trois jours par semaine / CCL = au bureau'},
+
+  {id:6,
+   cfg:['CCT','SUJ','VER','CCM'],
+   consigne:'Le CCT est au début. Comment fait-il ses devoirs ?',
+   consigneEn:'The time marker is first. How does he do his homework?',
+   words:['Le soir','mon fils','fait ses devoirs','tranquillement'],
+   answer:{CCT:'Le soir',SUJ:'mon fils',VER:'fait ses devoirs',CCM:'tranquillement'},
+   hint:'CCT = Le soir / CCM = tranquillement'},
+
+  {id:7,
+   cfg:['SUJ','VER','CCC'],
+   consigne:'Pourquoi reste-t-il à la maison ?',
+   consigneEn:'Why does he stay at home?',
+   words:['Il','reste à la maison','parce qu\'il est malade'],
+   answer:{SUJ:'Il',VER:'reste à la maison',CCC:'parce qu\'il est malade'},
+   hint:'CCC = parce qu\'il est malade (la cause, le pourquoi)'},
+
+  {id:8,
+   cfg:['SUJ','VER','CCL','CCB'],
+   consigne:'Pour quoi faire va-t-elle à la pharmacie ?',
+   consigneEn:'Why does she go to the pharmacy? What for?',
+   words:['Elle','va','à la pharmacie','pour acheter des médicaments'],
+   answer:{SUJ:'Elle',VER:'va',CCL:'à la pharmacie',CCB:'pour acheter des médicaments'},
+   hint:'CCL = à la pharmacie / CCB = pour acheter des médicaments (le but)'},
+
+  {id:9,
+   cfg:['CCT','SUJ','VER','CCQ','CCL'],
+   consigne:'Le CCT est au début. Combien ? Où ?',
+   consigneEn:'Time marker first. How much? Where?',
+   words:['Chaque semaine','nous','achetons','beaucoup de légumes','au marché'],
+   answer:{CCT:'Chaque semaine',SUJ:'nous',VER:'achetons',CCQ:'beaucoup de légumes',CCL:'au marché'},
+   hint:'CCT = Chaque semaine / CCQ = beaucoup de légumes / CCL = au marché'},
+
+  {id:10,
+   cfg:['CCL','SUJ','VER','CCM','CCC'],
+   consigne:'Le CCL est au début. Comment ? Pourquoi ?',
+   consigneEn:'Place marker first. How? Why?',
+   words:['Au Canada','les gens','sourient','facilement','parce qu\'ils sont accueillants'],
+   answer:{CCL:'Au Canada',SUJ:'les gens',VER:'sourient',CCM:'facilement',CCC:'parce qu\'ils sont accueillants'},
+   hint:'CCL = Au Canada / CCM = facilement / CCC = parce qu\'ils sont accueillants'}
+];
+
+var slotValues={};
+var selChip=null;
+var dragData={word:'',chipId:''};
+
+function buildExercises(){
+  var cont=document.getElementById('exercises-container');
+  cont.innerHTML='';slotValues={};selChip=null;
+
+  EXERCISES.forEach(function(ex){
+    var card=document.createElement('div');
+    card.className='ex-card';card.id='card-'+ex.id;
+
+    /* En-tête */
+    var hdr=document.createElement('div');hdr.className='ex-header';
+    hdr.innerHTML=
+      '<div class="ex-num">'+ex.id+'</div>'+
+      '<span class="cfg-badge">'+ex.cfg.join(' + ')+'</span>';
+    card.appendChild(hdr);
+
+    /* Consigne */
+    var cons=document.createElement('div');
+    cons.innerHTML=
+      '<div class="consigne">'+ex.consigne+'</div>'+
+      '<div class="consigne-en">'+ex.consigneEn+'</div>';
+    card.appendChild(cons);
+
+    /* Banque de mots */
+    var bankLbl=document.createElement('div');bankLbl.className='bank-label';
+    bankLbl.textContent='Mots disponibles / Available words :';
+    card.appendChild(bankLbl);
+
+    var bank=document.createElement('div');bank.className='word-bank';bank.id='bank-'+ex.id;
+    var shuffled=ex.words.slice().sort(function(){return Math.random()-.5;});
+    shuffled.forEach(function(w,i){
+      var chip=document.createElement('div');
+      chip.className='chip';chip.id='chip-'+ex.id+'-'+i;
+      chip.textContent=w;
+      chip.draggable=true;
+      chip.ondragstart=function(e){
+        dragData.word=w;dragData.chipId=chip.id;
+        e.dataTransfer.effectAllowed='move';
+      };
+      chip.onclick=function(){chipClick(chip,w,ex.id);};
+      bank.appendChild(chip);
+    });
+    card.appendChild(bank);
+
+    /* Train visuel avec slots */
+    var scene=document.createElement('div');scene.className='train-scene';
+    var row=document.createElement('div');row.className='train-row';
+
+    ex.cfg.forEach(function(tk,i){
+      var c=COLORS[tk];var isLoco=(i===0);
+      var wrap=document.createElement('div');wrap.className='wagon-wrap';
+      if(isLoco){
+        var sw=document.createElement('div');sw.style.cssText='display:flex;align-self:flex-end;margin-right:7px;';
+        sw.innerHTML='<div class="smoke-row"><div class="smoke-puff" style="width:6px;height:6px;"></div><div class="smoke-puff" style="width:9px;height:9px;animation-delay:.4s"></div><div class="smoke-puff" style="width:5px;height:5px;animation-delay:.8s"></div></div><div class="chimney" style="background:'+c.wb+'"></div>';
+        wrap.appendChild(sw);
+      }
+      var body=document.createElement('div');
+      body.className=isLoco?'loco-body':'wagon-body';
+      body.style.cssText='background:'+c.bg+';border:2px solid '+c.border+';width:'+(isLoco?'118':'108')+'px;';
+      var lbl=document.createElement('span');lbl.className='w-label';lbl.style.color=c.label;lbl.textContent=LABELS[tk];body.appendChild(lbl);
+      var sub=document.createElement('span');sub.className='w-sub';sub.style.color=c.sub;sub.textContent=SUBS[tk];body.appendChild(sub);
+
+      var slot=document.createElement('div');
+      slot.className='slot';slot.id='slot-'+ex.id+'-'+tk;
+      slot.style.borderColor=c.border;slot.textContent='?';
+      slot.ondragover=function(e){e.preventDefault();slot.classList.add('over');};
+      slot.ondragleave=function(){slot.classList.remove('over');};
+      slot.ondrop=function(e){e.preventDefault();slot.classList.remove('over');doDropSlot(ex.id,tk);};
+      slot.onclick=function(){doSlotClick(ex.id,tk);};
+      body.appendChild(slot);
+
+      wrap.appendChild(body);
+      var wh=document.createElement('div');wh.className='wheels';
+      for(var w=0;w<(isLoco?3:2);w++) wh.innerHTML+='<div class="wheel" style="background:'+c.wb+'"><div class="wheel-hub" style="background:'+c.wh+'"></div></div>';
+      wrap.appendChild(wh);row.appendChild(wrap);
+      if(i<ex.cfg.length-1){var cp=document.createElement('div');cp.className='coupler';row.appendChild(cp);}
+    });
+
+    scene.appendChild(row);
+    var rail=document.createElement('div');rail.className='rails';scene.appendChild(rail);
+    card.appendChild(scene);
+
+    var fb=document.createElement('div');fb.className='ex-feedback';fb.id='fb-'+ex.id;
+    card.appendChild(fb);
+    cont.appendChild(card);
+  });
+}
+
+function chipClick(chip,word,exId){
+  if(chip.classList.contains('used'))return;
+  if(selChip===chip){chip.classList.remove('selected');selChip=null;return;}
+  if(selChip)selChip.classList.remove('selected');
+  selChip=chip;chip.classList.add('selected');
+  dragData.word=word;dragData.chipId=chip.id;
+}
+
+function doSlotClick(exId,tk){
+  if(selChip){doDropSlot(exId,tk);return;}
+  var key=exId+'-'+tk;
+  if(slotValues[key]){freeSlot(exId,tk);updateProgress();}
+}
+
+function doDropSlot(exId,tk){
+  var word=dragData.word,chipId=dragData.chipId;
+  var key=exId+'-'+tk;
+  if(slotValues[key])freeSlot(exId,tk);
+  var slot=document.getElementById('slot-'+exId+'-'+tk);
+  var c=COLORS[tk];
+  slot.textContent=word;slot.classList.add('filled');slot.classList.remove('over','correct','incorrect');
+  slot.style.borderColor=c.border;slot.style.background=c.bg;slot.style.color=c.label;
+  slotValues[key]=word;
+  var chip=document.getElementById(chipId);
+  if(chip){chip.classList.add('used');chip.classList.remove('selected');}
+  if(selChip){selChip.classList.remove('selected');selChip=null;}
+  document.getElementById('fb-'+exId).className='ex-feedback';
+  updateProgress();
+}
+
+function freeSlot(exId,tk){
+  var key=exId+'-'+tk;
+  var oldWord=slotValues[key];
+  var slot=document.getElementById('slot-'+exId+'-'+tk);
+  slot.textContent='?';slot.classList.remove('filled','correct','incorrect');
+  slot.style.background='';slot.style.color='';
+  delete slotValues[key];
+  var chips=document.querySelectorAll('#bank-'+exId+' .chip');
+  var freed=false;
+  chips.forEach(function(c){if(!freed&&c.textContent===oldWord&&c.classList.contains('used')){c.classList.remove('used');freed=true;}});
+}
+
+function updateProgress(){
+  var done=0;
+  EXERCISES.forEach(function(ex){
+    var full=ex.cfg.every(function(tk){return !!slotValues[ex.id+'-'+tk];});
+    if(full)done++;
+  });
+  var pct=Math.round(done/EXERCISES.length*100);
+  document.getElementById('prog-text').textContent=done+' / '+EXERCISES.length+' exercices complétés';
+  document.getElementById('prog-pct').textContent=pct+' %';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+
+function checkAll(){
+  var ok=0,ko=0,skip=0;
+  EXERCISES.forEach(function(ex){
+    var fb=document.getElementById('fb-'+ex.id);
+    var card=document.getElementById('card-'+ex.id);
+    var allFilled=ex.cfg.every(function(tk){return !!slotValues[ex.id+'-'+tk];});
+    if(!allFilled){
+      fb.textContent='⚠ Tous les wagons doivent être remplis. / All cars must be filled.';
+      fb.className='ex-feedback ko';card.className='ex-card error';skip++;return;
+    }
+    var allOk=true;
+    ex.cfg.forEach(function(tk){
+      var slot=document.getElementById('slot-'+ex.id+'-'+tk);
+      var val=slotValues[ex.id+'-'+tk];
+      var expected=ex.answer[tk];
+      var isOk=(val===expected);
+      slot.classList.remove('correct','incorrect');
+      slot.classList.add(isOk?'correct':'incorrect');
+      if(!isOk)allOk=false;
+    });
+    if(allOk){
+      fb.textContent='✓ Bravo ! Tous les wagons sont corrects. / Well done! All cars are correct.';
+      fb.className='ex-feedback ok';card.className='ex-card done';ok++;
+    } else {
+      fb.textContent='✗ Certains wagons sont incorrects. Astuce : '+ex.hint;
+      fb.className='ex-feedback ko';card.className='ex-card error';ko++;
+    }
+  });
+  var pct=Math.round(ok/EXERCISES.length*100);
+  document.getElementById('score-pct').textContent=pct+' %';
+  document.getElementById('sc-ok').textContent=ok;
+  document.getElementById('sc-ko').textContent=ko;
+  document.getElementById('sc-skip').textContent=skip;
+  var msg=pct>=80?'Excellent travail ! / Excellent work!':pct>=60?'Bon travail, continue ! / Good work, keep going!':'Continue à pratiquer. / Keep practicing!';
+  document.getElementById('score-msg').textContent=msg;
+  document.getElementById('score-panel').className='score-panel visible';
+  document.getElementById('score-panel').scrollIntoView({behavior:'smooth'});
+  document.getElementById('btn-bilan').disabled=false;
+}
+
+function voirBilan(){
+  var nom=document.getElementById('stu-nom').value||'—';
+  var prenom=document.getElementById('stu-prenom').value||'—';
+  var date=document.getElementById('stu-date').value||'—';
+  var groupe=document.getElementById('stu-groupe').value||'—';
+  var ok=0,ko=0,skip=0;
+
+  var rows='';
+  EXERCISES.forEach(function(ex){
+    var card=document.getElementById('card-'+ex.id);
+    var isOk=card.classList.contains('done');
+    var isSkip=!card.classList.contains('done')&&!card.classList.contains('error');
+    if(isOk)ok++;else if(isSkip)skip++;else ko++;
+    var rep=ex.cfg.map(function(tk){return LABELS[tk]+':'+(slotValues[ex.id+'-'+tk]||'—');}).join(' | ');
+    var bg=isOk?'#E1F5EE':isSkip?'#fff':'#FCEBEB';
+    var icon=isOk?'✓':isSkip?'—':'✗';
+    rows+='<tr style="background:'+bg+';">'+
+      '<td style="text-align:center;padding:6px 4px;border:1px solid #e5e7eb;width:28px;"><div style="width:20px;height:20px;border-radius:50%;background:#3C3489;color:#fff;font-size:10px;font-weight:700;line-height:20px;text-align:center;margin:0 auto;">'+ex.id+'</div></td>'+
+      '<td style="padding:6px 8px;border:1px solid #e5e7eb;font-size:11px;font-weight:700;color:#374151;">'+ex.cfg.join(' + ')+'</td>'+
+      '<td style="padding:6px 8px;border:1px solid #e5e7eb;font-size:11px;">'+rep+'</td>'+
+      '<td style="text-align:center;padding:6px 8px;border:1px solid #e5e7eb;font-size:14px;font-weight:700;'+(isOk?'color:#0F6E56;':isSkip?'color:#BA7517;':'color:#A32D2D;')+'">'+icon+'</td>'+
+    '</tr>';
+  });
+
+  var pct=Math.round(ok/EXERCISES.length*100);
+
+  document.open();
+  document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bilan</title>'+
+    '<style>body{font-family:Arial,sans-serif;background:#fff;padding:20px;}table{border-collapse:collapse;width:100%;}tr{page-break-inside:avoid;}'+
+    '@media print{@page{margin:1.2cm 1.5cm;}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}.no-print{display:none!important;}}</style></head><body>'+
+    '<div class="no-print" style="background:#3C3489;color:#fff;padding:10px 16px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">'+
+      '<span style="font-size:13px;">Appuie sur <strong>Ctrl+P</strong> → <strong>Enregistrer en PDF</strong></span>'+
+      '<button onclick="history.back()" style="background:#fff;color:#3C3489;border:none;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;">Retour / Back</button>'+
+    '</div>'+
+    '<div style="text-align:center;border-bottom:3px solid #3C3489;padding-bottom:12px;margin-bottom:14px;">'+
+      '<span style="display:inline-block;background:#EEEDFE;color:#3C3489;border:1px solid #AFA9EC;border-radius:10px;font-size:10px;font-weight:700;padding:2px 10px;margin-bottom:5px;">NCLC 1 | A1</span>'+
+      '<h1 style="font-size:17px;font-weight:700;color:#3C3489;margin-bottom:8px;">Le Train de la Phrase — Bilan</h1>'+
+      '<table style="margin:0 auto;width:auto;border:none;">'+
+        '<tr><td style="border:none;font-size:11px;padding:2px 10px;"><b>Nom :</b> '+nom+'</td><td style="border:none;font-size:11px;padding:2px 10px;"><b>Prénom :</b> '+prenom+'</td></tr>'+
+        '<tr><td style="border:none;font-size:11px;padding:2px 10px;"><b>Date :</b> '+date+'</td><td style="border:none;font-size:11px;padding:2px 10px;"><b>Groupe :</b> '+groupe+'</td></tr>'+
+      '</table>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">'+
+      '<div style="background:#EEEDFE;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:28px;font-weight:700;color:#3C3489;">'+pct+'%</div><div style="font-size:11px;color:#534AB7;">Score</div></div>'+
+      '<div style="background:#E1F5EE;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:28px;font-weight:700;color:#085041;">'+ok+'</div><div style="font-size:11px;color:#0F6E56;">Correct ✓</div></div>'+
+      '<div style="background:#FCEBEB;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:28px;font-weight:700;color:#A32D2D;">'+ko+'</div><div style="font-size:11px;color:#E24B4A;">Incorrect ✗</div></div>'+
+    '</div>'+
+    '<table><thead><tr style="background:#EEEDFE;">'+
+      '<th style="padding:7px 8px;border:1px solid #AFA9EC;font-size:11px;color:#3C3489;">#</th>'+
+      '<th style="padding:7px 8px;border:1px solid #AFA9EC;font-size:11px;color:#3C3489;">Configuration</th>'+
+      '<th style="padding:7px 8px;border:1px solid #AFA9EC;font-size:11px;color:#3C3489;">Réponses</th>'+
+      '<th style="padding:7px 8px;border:1px solid #AFA9EC;font-size:11px;color:#3C3489;">Résultat</th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table>'+
+    '</body></html>');
+  document.close();
+}
+
+function resetAll(){
+  slotValues={};selChip=null;dragData={word:'',chipId:''};
+  document.getElementById('score-panel').className='score-panel';
+  document.getElementById('btn-bilan').disabled=true;
+  buildExercises();updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+buildExercises();
+document.getElementById('stu-date').value=new Date().toISOString().split('T')[0];
+updateProgress();
+</script>
+</body>
+</html>
